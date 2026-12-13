@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Spaceion | Construction Toolkit</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #202125;
+      background: #f5f5f3;
+      font:
+        15px Arial,
+        sans-serif;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      padding: 11px;
+      border: 1px solid #dcdcd9;
+      background: white;
+      border-radius: 7px;
+      color: inherit;
+      min-width: 0;
+    }
+    button {
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    button:hover {
+      border-color: #ed3039;
+    }
+    button:focus-visible,
+    input:focus,
+    select:focus {
+      outline: 2px solid #e93842;
+    }
+    aside {
+      background: white;
+      border-right: 1px solid #ddd;
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 242px;
+      padding: 32px 18px;
+      overflow: auto;
+    }
+    b.brand {
+      font-size: 24px;
+      letter-spacing: 2px;
+      display: block;
+      padding-left: 10px;
+    }
+    .brand i {
+      color: #ed2233;
+      font-style: normal;
+    }
+    small,
+    .cap {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      font-weight: bold;
+      color: #75767a;
+      text-transform: uppercase;
+    }
+    aside small {
+      display: block;
+      margin: 7px 0 36px 11px;
+    }
+    nav button {
+      width: 100%;
+      text-align: left;
+      border: none;
+      padding: 14px 9px;
+      margin: 2px 0;
+      color: #55565b;
+    }
+    nav span {
+      color: #929296;
+      margin-right: 12px;
+      font: 12px monospace;
+    }
+    nav .on {
+      color: #c21628;
+      background: #feeeee;
+    }
+    .on span {
+      color: inherit;
+    }
+    main {
+      margin-left: 242px;
+      padding: 30px 4%;
+      max-width: 1470px;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    header input {
+      max-width: 240px;
+    }
+    .red {
+      background: #dc2033;
+      color: white;
+      border-color: #dc2033;
+    }
+    section {
+      background: #1a1b20;
+      color: white;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+    svg {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 38%;
+      height: 100%;
+    }
+    h1 {
+      font-size: clamp(26px, 3vw, 42px);
+      margin: 14px 0;
+      letter-spacing: -1.3px;
+    }
+    section small {
+      color: #ff737e;
+    }
+    section div {
+      width: 64%;
+      color: #c6c8ce;
+      line-height: 1.5;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+      margin: 20px 0;
+    }
+    article {
+      background: white;
+      border-radius: 13px;
+      border: 1px solid #e3e3df;
+      padding: 24px;
+      min-width: 0;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 22px;
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 16px;
+    }
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      display: block;
+      color: #55575d;
+    }
+    label input,
+    label select {
+      display: block;
+      margin-top: 8px;
+      font-size: 16px;
+      color: #17181a;
+      width: 100%;
+      font-weight: 400;
+    }
+    .big {
+      font-size: clamp(24px, 2.6vw, 38px);
+      letter-spacing: -1px;
+      font-weight: bold;
+      margin: 9px 0 18px;
+      overflow-wrap: anywhere;
+      color: #c9172a;
+    }
+    .line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 0;
+      border-top: 1px solid #eee;
+      font-size: 14px;
+    }
+    .line b {
+      text-align: right;
+    }
+    p {
+      color: #64656c;
+      line-height: 1.6;
+      font-size: 13px;
+    }
+    footer {
+      color: #72737b;
+      font-size: 12px;
+      margin: 22px 0;
+      line-height: 1.6;
+    }
+    .muted {
+      margin: 25px 0 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: left;
+      padding: 12px 5px;
+      border-bottom: 1px solid #eee;
+    }
+    td:last-child,
+    th:last-child {
+      text-align: right;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    td input {
+      width: 90px;
+    }
+    td:first-child input {
+      width: 165px;
+    }
+    td:nth-child(2) input {
+      width: 68px;
+    }
+    #note {
+      color: #ad1624;
+    }
+    #project {
+      margin: 0;
+    }
+    #total {
+      text-align: right;
+      margin-top: 18px;
+      font-size: 21px;
+      font-weight: bold;
+    }
+    @media (max-width: 950px) {
+      aside {
+        position: static;
+        width: auto;
+        padding: 15px;
+      }
+      aside small {
+        margin-bottom: 10px;
+      }
+      nav {
+        display: flex;
+        overflow: auto;
+      }
+      nav button {
+        white-space: nowrap;
+        width: auto;
+      }
+      main {
+        margin: 0;
+        padding: 16px;
+      }
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      aside p {
+        display: none;
+      }
+    }
+    @media (max-width: 600px) {
+      svg {
+        display: none;
+      }
+      section div {
+        width: 100%;
+      }
+      section,
+      article {
+        padding: 18px;
+      }
+      .fields {
+        gap: 14px 10px;
+      }
+      label {
+        font-size: 12px;
+      }
+    }
+    @media print {
+      aside,
+      button,
+      svg,
+      footer,
+      #note {
+        display: none !important;
+      }
+      main {
+        margin: 0;
+        padding: 0;
+      }
+      section {
+        background: white;
+        color: black;
+        padding: 0;
+      }
+      section div,
+      section small {
+        color: black;
+        width: 100%;
+      }
+      input {
+        border: 0;
+        padding: 0 !important;
+      }
+      article {
+        break-inside: avoid;
+      }
+      .scroll {
+        overflow: visible;
+      }
+      .layout {
+        display: block;
+      }
+      td input {
+        width: 70px;
+      }
+    }
+  </style>
+  <aside>
+    <b class="brand"><i>◢</i> SPACEION</b><small>Construction toolkit</small>
+    <nav></nav>
+    <p style="margin: 36px 10px">
+      Version 1.0 · Offline<br />INR · Indian number format
+    </p>
+  </aside>
+  <main>
+    <header>
+      <label class="row"
+        >Project <input id="project" value="Sample villa" maxlength="60"
+      /></label>
+      <div class="row">
+        <button id="reset">Reset tool</button
+        ><button onclick="print()">Print / PDF</button
+        ><button class="red" id="export">Export CSV ↓</button>
+      </div>
+    </header>
+    <section>
+      <small id="num"></small>
+      <h1></h1>
+      <div id="desc"></div>
+      <svg viewBox="0 0 360 180" fill="none" stroke="#878993" stroke-width="1">
+        <defs>
+          <pattern id="g" width="22" height="22" patternUnits="userSpaceOnUse">
+            <path d="M22 0H0V22" stroke="#34353a" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#g)" />
+        <path
+          d="M30 132L189 70 350 112 183 178Z M74 120V62L176 19 302 51V125L185 168 74 139Z M74 62L185 91 302 51M185 91V168M74 97L185 125 302 85M87 100V75L172 97V122M200 119V96L287 66V90M86 142V109L131 122V153M146 157V125L171 132V164M201 161V129L286 99V130M232 150V118M260 139V108M232 108V85M260 98V75M121 83V108M146 90V115"
+        />
+        <path
+          stroke="#fa4254"
+          stroke-width="2"
+          d="M65 95L185 126 316 80M65 100L185 131 316 85M185 126V131M65 100V95M316 85V80"
+        />
+      </svg>
+    </section>
+    <div id="body"></div>
+    <p id="note" role="status"></p>
+    <footer>
+      SPACEION DESIGN PRIVATE LIMITED &nbsp; / &nbsp; Planning estimates only.
+      All starting values are examples. Confirm site measurements, rates,
+      specifications and applicable requirements before use. Data stays in this
+      browser when local storage is available. Export a copy before closing.
+    </footer>
+  </main>
+  <script>
+    "use strict";
+    const $ = (s) => document.querySelector(s),
+      fmt = (n) => n.toLocaleString("en-IN", { maximumFractionDigits: 2 }),
+      rs = (n) => "₹" + fmt(n),
+      up = Math.ceil;
+    const tools = [
+      [
+        "Construction cost",
+        "Estimate the base contract value and add allowances separately.",
+        "Area per floor (ft²)|Floors incl. ground|Rate (₹/ft²)|Extra work (₹)|Contingency (%)|PMC fee (%)",
+        [1000, 2, 1800, 0, 5, 0],
+        "Both percentages apply to the base plus extra work. Enter measured extras only once. Taxes excluded.",
+        ([a, b, c, d, e, f]) => {
+          let x = a * b * c + d;
+          return [
+            ["Estimated budget", rs(x * (1 + (e + f) / 100))],
+            ["Built-up area", fmt(a * b) + " ft²"],
+            ["Base work", rs(x - d)],
+            ["Extra work", rs(d)],
+            ["Contingency", rs((x * e) / 100)],
+            ["PMC", rs((x * f) / 100)],
+          ];
+        },
+      ],
+      [
+        "BOQ builder",
+        "Enter measured quantities and unit rates to prepare an itemised bill of quantities.",
+      ],
+      [
+        "Brickwork",
+        "Calculate the number of bricks after deducting openings.",
+        "Wall length (ft)|Wall height (ft)|Thickness (in)|Openings (ft²)|Bricks per m³|Waste (%)",
+        [20, 10, 9, 21, 500, 5],
+        "Volume uses net wall area × thickness. Set the brick count per cubic metre for your actual brick and mortar module.",
+        ([l, h, t, o, b, w]) => {
+          if (o > l * h) throw Error("Openings exceed wall area.");
+          let v = (((l * h - o) * t) / 12) * 0.028316846592;
+          return [
+            ["Bricks incl. waste", fmt(up(v * b * (1 + w / 100)))],
+            ["Net wall area", fmt(l * h - o) + " ft²"],
+            ["Masonry", fmt(v) + " m³"],
+            ["Before waste", fmt(up(v * b))],
+          ];
+        },
+      ],
+      [
+        "Concrete materials",
+        "Estimate cement, sand and aggregate for a user-defined volumetric mix.",
+        "Wet volume (m³)|Dry volume factor|Cement parts|Sand parts|Aggregate parts|Bag weight (kg)|Cement bulk density (kg/m³)|Waste (%)",
+        [1, 1.54, 1, 2, 4, 50, 1440, 0],
+        "Dry volume = wet volume × factor × (1 + waste %). Split by volume parts. This is a quantity estimate only. Use an approved mix design for structural work.",
+        ([v, f, c, s, a, b, d, w]) => {
+          let u = (v * f * (1 + w / 100)) / (c + s + a);
+          return [
+            ["Cement bags", fmt(up((u * c * d) / b))],
+            ["Cement mass", fmt(u * c * d) + " kg"],
+            ["Sand", fmt(u * s) + " m³"],
+            ["Aggregate", fmt(u * a) + " m³"],
+          ];
+        },
+      ],
+      [
+        "Stair geometry",
+        "Plan a single straight flight using finished floor levels.",
+        "Floor to floor (ft)|Extra inches|Max riser (in)|Tread depth (in)|Clear width (ft)",
+        [11, 0, 7, 10, 3.5],
+        "Riser count rounds up. The upper floor forms the last landing. Excludes intermediate landings. Check headroom, code and final detailing separately.",
+        ([f, i, r, t, w]) => {
+          let h = f * 12 + i;
+          if (h <= 0 || i >= 12)
+            throw Error("Check height and keep extra inches below 12.");
+          let n = up(h / r);
+          return [
+            ["Equal risers", fmt(n)],
+            ["Actual riser", fmt(h / n) + " in"],
+            ["Treads", fmt(n - 1)],
+            ["Horizontal run", fmt(((n - 1) * t) / 12) + " ft"],
+            ["Plan area", fmt(((n - 1) * t * w) / 12) + " ft²"],
+          ];
+        },
+      ],
+      [
+        "Interior cost",
+        "Price cabinetry by measured face area and add fixed items separately.",
+        "Kitchen (ft²)|Kitchen (₹/ft²)|Wardrobes (ft²)|Wardrobes (₹/ft²)|Other units (ft²)|Other units (₹/ft²)|Loose furniture (₹)|Other charges (₹)",
+        [60, 1800, 90, 1550, 30, 1200, 40000, 0],
+        "Use the same measurement basis for quantities and rates. Include hardware only once. Taxes excluded.",
+        ([a, b, c, d, e, f, g, h]) => [
+          ["Interior estimate", rs(a * b + c * d + e * f + g + h)],
+          ["Kitchen", rs(a * b)],
+          ["Wardrobes", rs(c * d)],
+          ["Other units", rs(e * f)],
+          ["Furniture & extras", rs(g + h)],
+        ],
+      ],
+      [
+        "Labour attendance",
+        "Reconcile contractor attendance and payments for one crew or pay period.",
+        "Daily crew rate (₹)|Full days|Half days|1.5 days (count)|Paid to date (₹)|Other additions (₹)",
+        [1500, 5, 1, 2, 0, 0],
+        "Count each shift once. The example crew rate includes the helper. A 1.5-day shift is paid at 1.5 times the daily rate.",
+        ([r, f, h, o, p, a]) => {
+          let n = f + h * 0.5 + o * 1.5,
+            x = n * r + a;
+          return [
+            [x < p ? "Advance remaining" : "Balance due", rs(Math.abs(x - p))],
+            ["Equivalent days", fmt(n)],
+            ["Attendance wages", rs(n * r)],
+            ["Gross incl. additions", rs(x)],
+            ["Paid", rs(p)],
+          ];
+        },
+      ],
+      [
+        "Paint & putty",
+        "Estimate finish quantities from net surface area and product coverage.",
+        "Gross surface (ft²)|Openings (ft²)|Paint coats|Paint ft²/L per coat|Putty coats|Putty ft²/kg per coat|Waste (%)|Paint pack (L)",
+        [1200, 100, 2, 130, 2, 20, 5, 10],
+        "Enter single-coat coverage for the chosen products. Primer excluded. Paint packs round up to the selected size.",
+        ([a, b, c, d, e, f, w, p]) => {
+          if (b > a) throw Error("Openings exceed surface area.");
+          let n = (a - b) * (1 + w / 100),
+            l = (n * c) / d;
+          return [
+            ["Paint required", fmt(l) + " L"],
+            ["Net surface", fmt(a - b) + " ft²"],
+            ["Paint packs", fmt(up(l / p)) + " × " + p + " L"],
+            ["Putty required", fmt((n * e) / f) + " kg"],
+          ];
+        },
+      ],
+    ];
+    const demo = [
+        ["Floor tiles", "ft²", 100, 85],
+        ["Skirting", "ft", 45, 55],
+      ],
+      key = "spaceion.v1",
+      initial = () => ({
+        data: tools.map((t, i) => structuredClone(i === 1 ? demo : t[3])),
+        name: "Sample villa",
+      });
+    let S = initial(),
+      i = 0,
+      rows = [],
+      fields = [],
+      err = false;
+    try {
+      S = JSON.parse(localStorage.getItem(key)) || S;
+    } catch {}
+    $("#project").value = S.name;
+    function save() {
+      S.name = $("#project").value;
+      try {
+        localStorage.setItem(key, JSON.stringify(S));
+      } catch {
+        $("#note").textContent =
+          "Local saving unavailable. Export CSV before leaving.";
+      }
+    }
+    $("#project").oninput = save;
+    function render(k) {
+      i = k;
+      let [title, desc, labels, defaults, info] = tools[i];
+      $("nav").innerHTML = tools
+        .map(
+          (t, n) =>
+            '<button class="' +
+            (n === i ? "on" : "") +
+            '" onclick="render(' +
+            n +
+            ')"><span>0' +
+            (n + 1) +
+            "</span>" +
+            t[0] +
+            "</button>",
+        )
+        .join("");
+      $("#num").textContent = "0" + (i + 1) + " / 08     •     SPACEION DESIGN";
+      $("h1").textContent = title;
+      $("#desc").textContent = desc;
+      if (i === 1) {
+        $("#body").innerHTML =
+          '<article style="margin-top:20px"><h2>Measured items</h2><div class=scroll><table><thead><tr><th>Item</th><th>Unit</th><th>Quantity</th><th>Rate (₹)</th><th>Amount</th><th></th></tr></thead><tbody></tbody></table></div><div id=total></div><button id=add>＋ Add item</button><p>Sample rates exclude tax. Replace them with your quoted rates.</p></article>';
+        S.data[1].forEach((r, n) => {
+          let tr = $("tbody").insertRow();
+          r.forEach((v, j) => {
+            let el = document.createElement("input");
+            el.setAttribute(
+              "aria-label",
+              ["Item", "Unit", "Quantity", "Rate"][j] + " " + (n + 1),
+            );
+            if (j > 1) {
+              el.type = "number";
+              el.step = "any";
+              el.min = 0;
+            }
+            el.value = v;
+            el.oninput = () => {
+              r[j] = el.value;
+              calc();
+            };
+            tr.insertCell().append(el);
+          });
+          tr.insertCell();
+          let del = document.createElement("button");
+          del.textContent = "×";
+          del.title = "Remove item";
+          del.onclick = () => {
+            S.data[1].splice(n, 1);
+            render(1);
+          };
+          tr.insertCell().append(del);
+        });
+        $("#add").onclick = () => {
+          S.data[1].push(["", "ft²", 1, 0]);
+          render(1);
+          $("tbody tr:last-child input").focus();
+        };
+      } else {
+        fields = labels.split("|");
+        $("#body").innerHTML =
+          "<div class=layout><article><h2>Measurements & rates</h2><div class=fields>" +
+          fields
+            .map(
+              (x) =>
+                "<label>" + x + "<input type=number min=0 step=any></label>",
+            )
+            .join("") +
+          "</div></article><article><h2>Estimate</h2><div id=result aria-live=polite></div><p class=muted>" +
+          info +
+          "</p></article></div>";
+        document.querySelectorAll(".fields input").forEach((e, n) => {
+          e.value = S.data[i][n];
+          e.oninput = () => {
+            S.data[i][n] = e.value;
+            calc();
+          };
+        });
+      }
+      calc();
+    }
+    function calc() {
+      save();
+      err = false;
+      $("#note").textContent = "";
+      let v = S.data[i];
+      try {
+        let check = (a) => {
+          if (
+            a.some(
+              (x) => x === "" || !Number.isFinite(+x) || +x < 0 || +x > 1e10,
+            )
+          )
+            throw Error("Enter a non-negative number in every numeric field.");
+        };
+        if (i === 1) {
+          let total = 0;
+          rows = [["Item", "Unit", "Quantity", "Rate INR", "Amount INR"]];
+          v.forEach((r, n) => {
+            let cell = $("tbody").rows[n].cells[4];
+            cell.textContent = "—";
+            check(r.slice(2));
+            let x = Math.round(r[2] * r[3] * 100) / 100;
+            total += x;
+            cell.textContent = rs(x);
+            rows.push([...r, x]);
+          });
+          $("#total").textContent = "Total  " + rs(total);
+          rows.push(["Total", "", "", "", +total.toFixed(2)]);
+          return;
+        }
+        check(v);
+        let a = v.map(Number);
+        for (let j of [
+          [0, 1],
+          [],
+          [0, 1, 2, 4],
+          [0, 1, 2, 5, 6],
+          [2, 3, 4],
+          [],
+          [0],
+          [3, 5, 7],
+        ][i])
+          if (a[j] < 0.0001) throw Error(fields[j] + " must be positive.");
+        for (let j of [[1], [], [], [], [], [], [1, 2, 3], [2, 4]][i])
+          if (!Number.isInteger(a[j]))
+            throw Error("Use whole numbers for " + fields[j] + ".");
+        let res = tools[i][5](a);
+        rows = [...fields.map((f, n) => [f, a[n]]), [], ...res];
+        $("#result").innerHTML =
+          "<small>" +
+          res[0][0] +
+          "</small><div class=big>" +
+          res[0][1] +
+          "</div>" +
+          res
+            .slice(1)
+            .map(([k, v]) => "<div class=line>" + k + "<b>" + v + "</b></div>")
+            .join("");
+      } catch (e) {
+        err = true;
+        $(i === 1 ? "#total" : "#result").textContent = e.message;
+      }
+    }
+    $("#reset").onclick = () => {
+      if (confirm("Replace current tool values with the example?")) {
+        S.data[i] = initial().data[i];
+        render(i);
+      }
+    };
+    $("#export").onclick = () => {
+      if (err) {
+        $("#note").textContent =
+          "Correct highlighted input issues before exporting.";
+        return;
+      }
+      let quote = (x) =>
+        '"' +
+        String(x)
+          .replace(/^([\s]*[=+@-])/, "'$1")
+          .replaceAll('"', '""') +
+        '"';
+      let csv = [
+        ["Spaceion Design", tools[i][0]],
+        ["Project", S.name],
+        [],
+        ...rows,
+      ]
+        .map((r) => r.map(quote).join(","))
+        .join("\r\n");
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }),
+      );
+      a.download = "Spaceion_" + tools[i][0] + ".csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    };
+    render(0);
+  </script>
+</html>
