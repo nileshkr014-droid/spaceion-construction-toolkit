@@ -22,3 +22,16 @@ Rates are entered in Indian rupees. Area inputs use square feet unless marked ot
 - **Interiors** use face areas. Check if the selected unit rates already include hardware.
 - **Labour** covers one crew and pay period. An excess payment appears as an advance. For 5 full shifts, 1 half shift and 2 extended shifts, the equivalent is 8.5 days.
 - **Paint and putty** use coverage for one coat. The worksheet excludes primer and rounds only the paint pack count up.
+
+## Version 2 worksheets
+
+| Tool | Calculation |
+| --- | --- |
+| GST | Exclusive tax = amount × rate / 100. For inclusive amounts divide the total by (1 + rate / 100) and subtract the rounded base from the total. |
+| Steel | Mass in kg = π × (diameter in mm / 2000)² × length in m × count × 7850. Apply waste before pricing. No structural sizing is performed. |
+| Plaster | Convert net ft² to m² using 0.09290304 and multiply by thickness in metres. Apply dry factor and waste. Divide by 1 + sand parts to obtain cement volume. Use 1440 kg/m³ and round bags up. |
+| Flooring | Multiply ft² by 92903.04 to get mm². Include waste and divide by tile area. Round tiles up, then boxes up. |
+| Waterproofing | Total area in m² × coat count × consumption per coat × waste factor. Round pack count up before pricing. |
+| Contractor | Measured value less retention on gross value, other deductions and payments. A negative balance is shown as an excess. |
+| Quotation | Sum line values rounded to paise. Subtract the fixed discount before applying one user-entered GST rate. |
+| Expenses | Remaining budget = budget less all recorded costs, including unpaid amounts. Outstanding = cost less paid. Record advance payments separately. |

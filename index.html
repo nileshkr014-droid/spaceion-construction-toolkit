@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>Spaceion | Construction Toolkit</title>
+  /><title>Spaceion | Construction Toolkit 2.0</title>
   <style>
     * {
       box-sizing: border-box;
@@ -337,6 +337,108 @@
         width: 70px;
       }
     }
+
+    nav button {
+      padding: 9px 8px;
+    }
+    aside {
+      padding-top: 20px;
+    }
+    aside small {
+      margin-bottom: 14px;
+    }
+    #lang {
+      color: #cd1025;
+    }
+    html[lang="hi"] * {
+      letter-spacing: normal;
+      line-height: 1.5;
+    }
+    textarea {
+      display: block;
+      width: 100%;
+      font: inherit;
+      padding: 10px;
+      border-radius: 7px;
+      border: 1px solid #ddd;
+      margin-top: 8px;
+    }
+    input[type="checkbox"] {
+      display: inline;
+      width: auto;
+      margin-top: 20px;
+    }
+    .scroll {
+      margin: 20px 0;
+    }
+    td input[type="text"] {
+      min-width: 98px;
+    }
+    td input[type="date"] {
+      width: 148px;
+    }
+    td:nth-child(3) input[type="text"] {
+      width: 185px;
+    }
+    #total {
+      max-width: 450px;
+      margin-left: auto;
+    }
+    .grand {
+      padding: 15px 0;
+      color: #bc162b;
+    }
+    #report {
+      display: none;
+    }
+    #report .letter {
+      font-size: 18px;
+      font-weight: bold;
+      border-top: 5px solid #d51629;
+      padding-top: 12px;
+      letter-spacing: 1px;
+    }
+    @page {
+      size: A4;
+      margin: 17mm;
+    }
+    @media print {
+      main,
+      aside {
+        display: none !important;
+      }
+      #report {
+        display: block;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      #report .line {
+        padding: 8px 0;
+      }
+      #report table {
+        margin: 22px 0;
+        table-layout: fixed;
+      }
+      #report tr,
+      .line,
+      .summary {
+        break-inside: avoid;
+      }
+      #report th {
+        border-bottom: 2px solid #222;
+      }
+      #report .summary {
+        margin-top: 22px;
+        border-top: 2px solid #222;
+      }
+      #report .summary .line:last-child {
+        color: #c61728;
+        font-weight: bold;
+      }
+      #report h1 {
+        font-size: 25px;
+      }
+    }
   </style>
   <aside>
     <b class="brand"><i>◢</i> SPACEION</b><small>Construction toolkit</small>
@@ -351,8 +453,8 @@
         >Project <input id="project" value="Sample villa" maxlength="60"
       /></label>
       <div class="row">
-        <button id="reset">Reset tool</button
-        ><button onclick="print()">Print / PDF</button
+        <button id="lang">हिन्दी</button><button id="reset">Reset tool</button
+        ><button id="pdf">Print / PDF</button
         ><button class="red" id="export">Export CSV ↓</button>
       </div>
     </header>
@@ -386,6 +488,7 @@
       browser when local storage is available. Export a copy before closing.
     </footer>
   </main>
+  <div id="report"></div>
   <script>
     "use strict";
     const $ = (s) => document.querySelector(s),
@@ -519,188 +622,718 @@
         },
       ],
     ];
-    const demo = [
-        ["Floor tiles", "ft²", 100, 85],
-        ["Skirting", "ft", 45, 55],
+    const round = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+    tools.push(
+      [
+        "GST calculator",
+        "Add GST or extract it from a tax-inclusive amount.",
+        "Amount (₹)|GST (%)",
+        [10000, 0],
+        "Use the applicable rate for your transaction. No rate is inferred.",
+        ([a, r]) => {
+          let base = S.incl ? round(a / (1 + r / 100)) : round(a),
+            tax = S.incl ? round(a - base) : round((base * r) / 100);
+          return [
+            ["Total incl. GST", rs(base + tax)],
+            ["Taxable amount", rs(base)],
+            ["GST", rs(tax)],
+          ];
+        },
       ],
-      key = "spaceion.v1",
-      initial = () => ({
-        data: tools.map((t, i) => structuredClone(i === 1 ? demo : t[3])),
-        name: "Sample villa",
-      });
-    let S = initial(),
+      [
+        "Steel weight",
+        "Calculate theoretical steel bar weight and purchase cost.",
+        "Diameter (mm)|Length per bar (m)|Bars|Waste (%)|Rate (₹/kg)",
+        [12, 12, 10, 5, 60],
+        "Uses a nominal density of 7,850 kg/m³. Enter measured lengths including bends and laps.",
+        ([d, l, n, w, r]) => {
+          let m = 7850 * Math.PI * (d / 2000) ** 2 * l * n,
+            k = m * (1 + w / 100);
+          return [
+            ["Weight incl. waste", fmt(k) + " kg"],
+            ["Total length", fmt(l * n) + " m"],
+            ["Net weight", fmt(m) + " kg"],
+            ["Cost", rs(k * r)],
+          ];
+        },
+      ],
+      [
+        "Plaster",
+        "Measure plaster volume and material quantities.",
+        "Gross area (ft²)|Openings (ft²)|Thickness (mm)|Dry factor|Sand parts per 1 cement|Waste (%)|Bag weight (kg)",
+        [1000, 100, 12, 1.33, 4, 5, 50],
+        "Use project specifications. Assumes cement bulk density of 1,440 kg/m³.",
+        ([a, b, t, f, s, w, k]) => {
+          let v = (net(a, b) * 0.09290304 * t) / 1000,
+            c = (v * f * (1 + w / 100)) / (1 + s);
+          return [
+            ["Cement bags", fmt(up((c * 1440) / k))],
+            ["Wet volume", fmt(v) + " m³"],
+            ["Sand", fmt(c * s) + " m³"],
+          ];
+        },
+      ],
+      [
+        "Flooring",
+        "Estimate whole tiles and boxes for one tile size.",
+        "Net area (ft²)|Tile length (mm)|Tile width (mm)|Tiles per box|Waste (%)|Price per box (₹)",
+        [200, 600, 600, 4, 8, 1400],
+        "Waste is applied before rounding up to whole tiles and boxes.",
+        ([a, l, w, n, p, r]) => {
+          let count = up(((a * 92903.04) / (l * w)) * (1 + p / 100)),
+            boxes = up(count / n);
+          return [
+            ["Boxes", fmt(boxes)],
+            ["Tiles needed", fmt(count)],
+            ["Tiles purchased", fmt(n * boxes)],
+            ["Cost", rs(boxes * r)],
+          ];
+        },
+      ],
+      [
+        "Waterproofing",
+        "Estimate coating quantity for floors and upturns.",
+        "Floor (ft²)|Upturn area (ft²)|Coats|kg/m² per coat|Waste (%)|Pack (kg)|Pack price (₹)",
+        [300, 50, 2, 0.75, 5, 20, 3000],
+        "Use the product consumption per coat. Primer and reinforcement are excluded.",
+        ([a, b, c, d, w, k, r]) => {
+          let q = (a + b) * 0.09290304 * c * d * (1 + w / 100),
+            n = up(q / k);
+          return [
+            ["Coating required", fmt(q) + " kg"],
+            ["Packs", fmt(n)],
+            ["Purchase weight", fmt(n * k) + " kg"],
+            ["Cost", rs(r * n)],
+          ];
+        },
+      ],
+      [
+        "Contractor bill",
+        "Record measured work, deductions and payments for one contractor.",
+      ],
+      [
+        "Client quotation",
+        "Prepare a quotation with itemised rates, terms and GST.",
+      ],
+      [
+        "Project expenses",
+        "Track dated costs, payments and the remaining budget.",
+      ],
+    );
+    function net(a, b) {
+      if (b > a) throw Error("Openings exceed surface area.");
+      return a - b;
+    }
+    const hi = [
+      [
+        "निर्माण लागत",
+        "कुल क्षेत्रफल और दर से बजट निकालें।",
+        "प्रति मंज़िल क्षेत्र (ft²)|कुल मंज़िलें|दर (₹/ft²)|अतिरिक्त काम (₹)|आकस्मिक खर्च (%)|प्रबंधन शुल्क (%)",
+        "दोनों प्रतिशत में अतिरिक्त काम शामिल है। कर अलग हैं।",
+        "अनुमानित बजट|कुल निर्मित क्षेत्र|मूल लागत|अतिरिक्त काम|आकस्मिक खर्च|प्रबंधन शुल्क",
+      ],
+      ["मात्रा सूची", "माप और दर के आधार पर काम की लागत जोड़ें।"],
+      [
+        "ईंट की चिनाई",
+        "खाली जगह घटाकर ईंटों की संख्या निकालें।",
+        "लंबाई (ft)|ऊँचाई (ft)|मोटाई (in)|खाली क्षेत्र (ft²)|ईंटें प्रति m³|अतिरिक्त (%)",
+        "ईंट और जोड़ के वास्तविक आकार के अनुसार संख्या भरें।",
+        "कुल ईंटें|शुद्ध क्षेत्र|चिनाई|अतिरिक्त से पहले",
+      ],
+      [
+        "कंक्रीट सामग्री",
+        "दिए गए अनुपात से सामग्री की मात्रा निकालें।",
+        "गीला आयतन (m³)|सूखा गुणक|सीमेंट भाग|रेत भाग|गिट्टी भाग|बोरी (kg)|सीमेंट घनत्व (kg/m³)|अतिरिक्त (%)",
+        "संरचनात्मक कार्य में स्वीकृत मिक्स डिज़ाइन का उपयोग करें।",
+        "सीमेंट की बोरियाँ|सीमेंट का वजन|रेत|गिट्टी",
+      ],
+      [
+        "सीढ़ी का माप",
+        "एक सीधी सीढ़ी के लिए गणना करें।",
+        "मंज़िल की ऊँचाई (ft)|अतिरिक्त इंच|अधिकतम उठान (in)|पायदान (in)|चौड़ाई (ft)",
+        "बीच की लैंडिंग शामिल नहीं है। हेडरूम और नियम अलग से जाँचें।",
+        "कुल उठान|प्रति उठान|पायदान|कुल लंबाई|क्षेत्रफल",
+      ],
+      [
+        "इंटीरियर लागत",
+        "सामने के क्षेत्र और दर से खर्च निकालें।",
+        "रसोई (ft²)|रसोई (₹/ft²)|अलमारी (ft²)|अलमारी (₹/ft²)|अन्य (ft²)|अन्य (₹/ft²)|फर्नीचर (₹)|अन्य खर्च (₹)",
+        "हार्डवेयर एक बार जोड़ें। कर अलग हैं।",
+        "कुल लागत|रसोई|अलमारी|अन्य इकाइयाँ|फर्नीचर और अन्य",
+      ],
+      [
+        "मज़दूरी",
+        "एक टीम की हाज़िरी और भुगतान जोड़ें।",
+        "दैनिक दर (₹)|पूरे दिन|आधे दिन|डेढ़ दिन की शिफ्ट|भुगतान (₹)|अन्य राशि (₹)",
+        "हर शिफ्ट एक बार जोड़ें। उदाहरण की दर में सहायक शामिल है।",
+        "बकाया|कुल हाज़िरी|मज़दूरी|कुल राशि|भुगतान",
+      ],
+      [
+        "पेंट और पुट्टी",
+        "क्षेत्रफल और कवरेज से मात्रा निकालें।",
+        "कुल क्षेत्र (ft²)|खाली क्षेत्र (ft²)|पेंट कोट|प्रति कोट ft²/L|पुट्टी कोट|प्रति कोट ft²/kg|अतिरिक्त (%)|पेंट पैक (L)",
+        "प्रति कोट कवरेज भरें। प्राइमर अलग है।",
+        "पेंट की मात्रा|शुद्ध क्षेत्र|पेंट पैक|पुट्टी",
+      ],
+      [
+        "जीएसटी",
+        "राशि में जीएसटी जोड़ें या अलग करें।",
+        "राशि (₹)|जीएसटी (%)",
+        "लागू दर स्वयं भरें।",
+        "कर सहित राशि|कर योग्य राशि|जीएसटी",
+      ],
+      [
+        "सरिया वजन",
+        "सरिये का अनुमानित वजन और मूल्य निकालें।",
+        "व्यास (mm)|प्रति छड़ लंबाई (m)|छड़ें|अतिरिक्त (%)|दर (₹/kg)",
+        "घनत्व 7,850 kg/m³ है। मोड़ और लैप लंबाई में जोड़ें।",
+        "कुल वजन|लंबाई|शुद्ध वजन|लागत",
+      ],
+      [
+        "प्लास्टर",
+        "प्लास्टर और सामग्री की मात्रा निकालें।",
+        "क्षेत्र (ft²)|खाली क्षेत्र (ft²)|मोटाई (mm)|सूखा गुणक|एक भाग सीमेंट पर रेत|अतिरिक्त (%)|बोरी (kg)",
+        "सीमेंट घनत्व 1,440 kg/m³ माना गया है।",
+        "सीमेंट की बोरियाँ|गीला आयतन|रेत",
+      ],
+      [
+        "फर्श",
+        "टाइलों और पूरे डिब्बों की गणना करें।",
+        "क्षेत्र (ft²)|लंबाई (mm)|चौड़ाई (mm)|टाइल प्रति डिब्बा|अतिरिक्त (%)|डिब्बे की दर (₹)",
+        "पहले अतिरिक्त मात्रा जोड़ी जाती है।",
+        "डिब्बे|आवश्यक टाइलें|खरीदी गई टाइलें|लागत",
+      ],
+      [
+        "वॉटरप्रूफिंग",
+        "फर्श और दीवार पर कोटिंग की मात्रा निकालें।",
+        "फर्श (ft²)|दीवार (ft²)|कोट|प्रति कोट kg/m²|अतिरिक्त (%)|पैक (kg)|पैक मूल्य (₹)",
+        "प्रति कोट खपत भरें। प्राइमर और जाली अलग हैं।",
+        "आवश्यक कोटिंग|पैक|खरीद का वजन|लागत",
+      ],
+      ["ठेकेदार बिल", "काम, कटौती और भुगतान दर्ज करें।"],
+      ["ग्राहक कोटेशन", "दर, शर्तें और जीएसटी सहित प्रस्ताव बनाएँ।"],
+      ["परियोजना खर्च", "तारीख के अनुसार खर्च, भुगतान और बजट देखें।"],
+    ];
+    const today = () =>
+      new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 10);
+    const sheet = (k) => [1, 13, 14, 15].includes(k);
+    const fresh = (k) =>
+      k === 1
+        ? [
+            ["Floor tiles", "ft²", 100, 85],
+            ["Skirting", "ft", 45, 55],
+          ]
+        : sheet(k)
+          ? []
+          : tools[k][3].slice();
+    const meta = (k) =>
+      k === 15
+        ? [0]
+        : k === 13
+          ? ["", "", today(), 0, 0, 0, ""]
+          : k === 14
+            ? ["", "", today(), 0, 0, ""]
+            : [];
+    const blank = () => ({
+      data: tools.map((_, k) => fresh(k)),
+      details: tools.map((_, k) => meta(k)),
+      name: "Sample villa",
+      incl: false,
+      lang: false,
+    });
+    let S = blank(),
       i = 0,
       rows = [],
-      fields = [],
       err = false;
+    const key = "spaceion.v2",
+      tr = (a, b) => (S.lang ? b : a),
+      tool = (k) => tr(tools[k], hi[k]),
+      esc = (v) =>
+        String(v)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;");
     try {
       S = JSON.parse(localStorage.getItem(key)) || S;
     } catch {}
-    $("#project").value = S.name;
     function save() {
-      S.name = $("#project").value;
       try {
         localStorage.setItem(key, JSON.stringify(S));
       } catch {
-        $("#note").textContent =
-          "Local saving unavailable. Export CSV before leaving.";
+        $("#note").textContent = tr(
+          "Local storage unavailable. Export before closing.",
+          "सहेजना संभव नहीं है। बंद करने से पहले निर्यात करें।",
+        );
       }
     }
-    $("#project").oninput = save;
+    function input(parent, arr, n, type, label) {
+      const el = document.createElement(type === "memo" ? "textarea" : "input");
+      if (type !== "memo") el.type = type;
+      if (type === "number") {
+        el.step = "any";
+        el.min = 0;
+      }
+      el.setAttribute("aria-label", label);
+      el.value = arr[n];
+      el.oninput = () => {
+        arr[n] = el.value;
+        calc();
+      };
+      parent.append(el);
+      return el;
+    }
+    function field(parent, a, j, type, label) {
+      let l = document.createElement("label");
+      l.textContent = label;
+      parent.append(l);
+      input(l, a, j, type, label);
+    }
+    const columns = () =>
+      i === 15
+        ? tr(
+            "Date|Category|Description|Cost (₹)|Paid (₹)|Due (₹)",
+            "तारीख|श्रेणी|विवरण|खर्च (₹)|भुगतान (₹)|बाकी (₹)",
+          )
+        : tr(
+            "Item|Unit|Quantity|Rate (₹)|Amount",
+            "काम|इकाई|मात्रा|दर (₹)|राशि",
+          );
+    const labels = () =>
+      i === 15
+        ? tr("Budget (₹)", "बजट (₹)")
+        : i === 13
+          ? tr(
+              "Contractor|Bill no.|Date|Retention (%)|Other deductions (₹)|Paid (₹)|Notes",
+              "ठेकेदार|बिल नं.|तारीख|रोकी राशि (%)|अन्य कटौती (₹)|भुगतान (₹)|टिप्पणी",
+            )
+          : i === 14
+            ? tr(
+                "Client|Quote no.|Date|Discount (₹)|GST (%)|Scope, validity and payment terms",
+                "ग्राहक|कोटेशन नं.|तारीख|छूट (₹)|जीएसटी (%)|कार्य, वैधता और भुगतान शर्तें",
+              )
+            : "";
     function render(k) {
       i = k;
-      let [title, desc, labels, defaults, info] = tools[i];
+      document.documentElement.lang = S.lang ? "hi" : "en";
+      $("#project").value = S.name;
+      $("#project").parentNode.firstChild.textContent = tr(
+        "Project",
+        "परियोजना",
+      );
+      $("#lang").textContent = tr("हिन्दी", "English");
+      $("#reset").textContent = tr("Reset tool", "रीसेट");
+      $("#pdf").textContent = tr("Print / PDF", "प्रिंट / PDF");
+      $("#export").textContent = tr("Export CSV ↓", "CSV डाउनलोड ↓");
+      $("aside small").textContent = tr("Construction toolkit", "निर्माण टूलकिट");
+      $("aside p").textContent = tr(
+        "Version 2.0 · Offline",
+        "संस्करण 2.0 · ऑफलाइन",
+      );
+      $("footer").textContent = tr(
+        "Example data only. Verify all quantities, rates and applicable taxes. One project per browser. Export before switching projects.",
+        "उदाहरण मात्र। मात्रा, दर और कर जाँचें। एक ब्राउज़र में एक परियोजना। बदलने से पहले निर्यात करें।",
+      );
       $("nav").innerHTML = tools
         .map(
-          (t, n) =>
+          (_, n) =>
             '<button class="' +
-            (n === i ? "on" : "") +
+            (i === n ? "on" : "") +
             '" onclick="render(' +
             n +
-            ')"><span>0' +
-            (n + 1) +
+            ')"><span>' +
+            String(n + 1).padStart(2, "0") +
             "</span>" +
-            t[0] +
+            tool(n)[0] +
             "</button>",
         )
         .join("");
-      $("#num").textContent = "0" + (i + 1) + " / 08     •     SPACEION DESIGN";
-      $("h1").textContent = title;
-      $("#desc").textContent = desc;
-      if (i === 1) {
+      $("nav .on").scrollIntoView({ block: "nearest", inline: "nearest" });
+      $("#num").textContent =
+        String(i + 1).padStart(2, "0") + " / 16   •   SPACEION DESIGN";
+      $("h1").textContent = tool(i)[0];
+      $("#desc").textContent = tool(i)[1];
+      let v = S.data[i],
+        d = S.details[i];
+      if (sheet(i)) {
         $("#body").innerHTML =
-          '<article style="margin-top:20px"><h2>Measured items</h2><div class=scroll><table><thead><tr><th>Item</th><th>Unit</th><th>Quantity</th><th>Rate (₹)</th><th>Amount</th><th></th></tr></thead><tbody></tbody></table></div><div id=total></div><button id=add>＋ Add item</button><p>Sample rates exclude tax. Replace them with your quoted rates.</p></article>';
-        S.data[1].forEach((r, n) => {
-          let tr = $("tbody").insertRow();
-          r.forEach((v, j) => {
-            let el = document.createElement("input");
-            el.setAttribute(
-              "aria-label",
-              ["Item", "Unit", "Quantity", "Rate"][j] + " " + (n + 1),
-            );
-            if (j > 1) {
-              el.type = "number";
-              el.step = "any";
-              el.min = 0;
-            }
-            el.value = v;
-            el.oninput = () => {
-              r[j] = el.value;
-              calc();
-            };
-            tr.insertCell().append(el);
-          });
-          tr.insertCell();
+          '<article style="margin-top:18px"><div class=fields></div><div class=scroll><table><thead><tr>' +
+          columns()
+            .split("|")
+            .map((x) => "<th>" + x + "</th>")
+            .join("") +
+          "<th></th></tr></thead><tbody></tbody></table></div><div class=row><button id=add>＋ " +
+          tr("Add item", "जोड़ें") +
+          "</button>" +
+          (i === 14
+            ? "<button id=copy>" + tr("Copy BOQ", "मात्रा सूची लाएँ") + "</button>"
+            : "") +
+          "</div><div id=total></div></article>";
+        d.forEach((_, n) =>
+          field(
+            $(".fields"),
+            d,
+            n,
+            i === 15
+              ? "number"
+              : n < 2
+                ? "text"
+                : n === 2
+                  ? "date"
+                  : n === d.length - 1
+                    ? "memo"
+                    : "number",
+            labels().split("|")[n],
+          ),
+        );
+        v.forEach((r, n) => {
+          let row = $("tbody").insertRow();
+          r.forEach((_, j) =>
+            input(
+              row.insertCell(),
+              r,
+              j,
+              i === 15
+                ? ["date", "text", "text", "number", "number"][j]
+                : j < 2
+                  ? "text"
+                  : "number",
+              columns().split("|")[j] + " " + (n + 1),
+            ),
+          );
+          row.insertCell();
           let del = document.createElement("button");
           del.textContent = "×";
-          del.title = "Remove item";
+          del.title = tr("Remove", "हटाएँ");
           del.onclick = () => {
-            S.data[1].splice(n, 1);
-            render(1);
+            v.splice(n, 1);
+            render(i);
           };
-          tr.insertCell().append(del);
+          row.insertCell().append(del);
         });
         $("#add").onclick = () => {
-          S.data[1].push(["", "ft²", 1, 0]);
-          render(1);
+          v.push(i === 15 ? [today(), "", "", 0, 0] : ["", "ft²", 1, 0]);
+          render(i);
           $("tbody tr:last-child input").focus();
         };
+        if (i === 14)
+          $("#copy").onclick = () => {
+            if (
+              !v.length ||
+              confirm(tr("Replace items with BOQ?", "मात्रा सूची से बदलें?"))
+            ) {
+              S.data[i] = structuredClone(S.data[1]);
+              render(i);
+            }
+          };
       } else {
-        fields = labels.split("|");
         $("#body").innerHTML =
-          "<div class=layout><article><h2>Measurements & rates</h2><div class=fields>" +
-          fields
-            .map(
-              (x) =>
-                "<label>" + x + "<input type=number min=0 step=any></label>",
-            )
-            .join("") +
-          "</div></article><article><h2>Estimate</h2><div id=result aria-live=polite></div><p class=muted>" +
-          info +
+          "<div class=layout><article><h2>" +
+          tr("Measurements & rates", "माप और दरें") +
+          "</h2><div class=fields></div></article><article><h2>" +
+          tr("Estimate", "अनुमान") +
+          "</h2><div id=result aria-live=polite></div><p>" +
+          tr(tools[i][4], hi[i][3]) +
           "</p></article></div>";
-        document.querySelectorAll(".fields input").forEach((e, n) => {
-          e.value = S.data[i][n];
-          e.oninput = () => {
-            S.data[i][n] = e.value;
+        tool(i)[2]
+          .split("|")
+          .forEach((f, n) => field($(".fields"), v, n, "number", f));
+        if (i === 8) {
+          let l = document.createElement("label");
+          l.innerHTML =
+            "<input type=checkbox> " +
+            tr("Amount already includes GST", "राशि में जीएसटी शामिल है");
+          $("article").append(l);
+          l.firstChild.checked = S.incl;
+          l.firstChild.onchange = (e) => {
+            S.incl = e.target.checked;
             calc();
           };
-        });
+        }
       }
       calc();
     }
+    function check(a) {
+      if (
+        a.some((x) => x === "" || !Number.isFinite(+x) || +x < 0 || +x > 1e10)
+      )
+        throw Error(
+          tr(
+            "Enter a valid non-negative number in each field.",
+            "प्रत्येक खाने में शून्य या उससे अधिक संख्या भरें।",
+          ),
+        );
+    }
     function calc() {
-      save();
       err = false;
       $("#note").textContent = "";
-      let v = S.data[i];
+      save();
+      let v = S.data[i],
+        d = S.details[i],
+        box = $(sheet(i) ? "#total" : "#result");
       try {
-        let check = (a) => {
-          if (
-            a.some(
-              (x) => x === "" || !Number.isFinite(+x) || +x < 0 || +x > 1e10,
-            )
-          )
-            throw Error("Enter a non-negative number in every numeric field.");
-        };
-        if (i === 1) {
-          let total = 0;
-          rows = [["Item", "Unit", "Quantity", "Rate INR", "Amount INR"]];
+        if (sheet(i)) {
+          let sum = 0,
+            paid = 0,
+            cols = columns().split("|"),
+            lines = [],
+            summary = [],
+            details = d.map((x, n) => [labels().split("|")[n], x]);
+          check(i === 15 ? d : d.slice(3, -1));
+          for (let row of $("tbody").rows)
+            row.cells[row.cells.length - 2].textContent = "—";
           v.forEach((r, n) => {
-            let cell = $("tbody").rows[n].cells[4];
-            cell.textContent = "—";
-            check(r.slice(2));
-            let x = Math.round(r[2] * r[3] * 100) / 100;
-            total += x;
-            cell.textContent = rs(x);
-            rows.push([...r, x]);
+            check(r.slice(i === 15 ? 3 : 2));
+            let x = round(i === 15 ? +r[3] : r[2] * r[3]),
+              pay = i === 15 ? round(+r[4]) : 0;
+            if (pay > x)
+              throw Error(
+                tr("Paid exceeds cost on row ", "भुगतान खर्च से अधिक है। पंक्ति ") +
+                  (n + 1),
+              );
+            sum = round(sum + x);
+            paid = round(paid + pay);
+            let value = round(x - pay);
+            $("tbody").rows[n].cells[r.length].textContent = rs(value);
+            lines.push([...r, value]);
           });
-          $("#total").textContent = "Total  " + rs(total);
-          rows.push(["Total", "", "", "", +total.toFixed(2)]);
-          return;
+          let total = sum,
+            title = tr("Total", "कुल");
+          if (i === 13) {
+            if (d[3] > 100)
+              throw Error(
+                tr(
+                  "Retention cannot exceed 100%.",
+                  "रोकी राशि 100% से अधिक नहीं हो सकती।",
+                ),
+              );
+            let hold = round((sum * d[3]) / 100);
+            total = round(sum - hold - d[4] - d[5]);
+            summary = [
+              [tr("Work value", "कार्य मूल्य"), sum],
+              [tr("Retention", "रोकी राशि"), hold],
+              [tr("Other deductions", "अन्य कटौती"), +d[4]],
+              [tr("Paid", "भुगतान"), +d[5]],
+            ];
+            title =
+              total < 0
+                ? tr("Excess deductions / advance", "अधिक कटौती या अग्रिम")
+                : tr("Balance due", "बकाया");
+            total = Math.abs(total);
+          }
+          if (i === 14) {
+            if (d[3] > sum || d[4] > 100)
+              throw Error(
+                tr("Check discount and GST rate.", "छूट और जीएसटी दर जाँचें।"),
+              );
+            let base = round(sum - d[3]),
+              tax = round((base * d[4]) / 100);
+            total = round(base + tax);
+            summary = [
+              [tr("Subtotal", "उप-कुल"), sum],
+              [tr("Discount", "छूट"), +d[3]],
+              [tr("Taxable value", "कर योग्य राशि"), base],
+              ["GST (" + d[4] + "%)", tax],
+            ];
+          }
+          if (i === 15) {
+            summary = [
+              [tr("Budget", "बजट"), +d[0]],
+              [tr("Expenses", "खर्च"), sum],
+              [tr("Paid", "भुगतान"), paid],
+              [tr("Unpaid", "बाकी"), round(sum - paid)],
+            ];
+            total = round(d[0] - sum);
+            title =
+              total < 0
+                ? tr("Over budget", "बजट से अधिक")
+                : tr("Budget left", "शेष बजट");
+            total = Math.abs(total);
+          }
+          box.innerHTML =
+            summary
+              .map(
+                ([k, x]) =>
+                  "<div class=line>" + k + "<b>" + rs(x) + "</b></div>",
+              )
+              .join("") +
+            "<div class=grand>" +
+            title +
+            " " +
+            rs(total) +
+            "</div>";
+          rows = [
+            ...details,
+            [],
+            cols,
+            ...lines,
+            [],
+            ...summary,
+            [title, total],
+          ];
+          report(details, cols, lines, [...summary, [title, total]]);
+        } else {
+          check(v);
+          let a = v.map(Number),
+            fields = tool(i)[2].split("|");
+          for (let j of [
+            [0, 1],
+            [],
+            [0, 1, 2, 4],
+            [0, 1, 2, 5, 6],
+            [2, 3, 4],
+            [],
+            [0],
+            [3, 5, 7],
+            [],
+            [0, 1, 2],
+            [0, 2, 3, 4, 6],
+            [1, 2, 3],
+            [2, 3, 5],
+          ][i])
+            if (a[j] < 0.0001)
+              throw Error(
+                fields[j] + tr(" must be positive.", " शून्य से अधिक होना चाहिए।"),
+              );
+          for (let j of [
+            [1],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [1, 2, 3],
+            [2, 4],
+            [],
+            [2],
+            [],
+            [3],
+            [2],
+          ][i])
+            if (!Number.isInteger(a[j]))
+              throw Error(
+                tr("Enter a whole number for ", "पूर्ण संख्या भरें ") + fields[j],
+              );
+          if (i === 8 && a[1] > 100)
+            throw Error(tr("Check GST rate.", "जीएसटी दर जाँचें।"));
+          let res = tools[i][5](a).map(([k, x], n) => [
+            tr(
+              k,
+              k === "Advance remaining" ? "शेष अग्रिम" : hi[i][4].split("|")[n],
+            ),
+            x,
+          ]);
+          box.innerHTML =
+            "<small>" +
+            res[0][0] +
+            "</small><div class=big>" +
+            res[0][1] +
+            "</div>" +
+            res
+              .slice(1)
+              .map(
+                ([k, x]) => "<div class=line>" + k + "<b>" + x + "</b></div>",
+              )
+              .join("");
+          let details = fields.map((f, n) => [f, a[n]]);
+          if (i === 8)
+            details.push([
+              tr("GST included", "जीएसटी शामिल"),
+              S.incl ? tr("Yes", "हाँ") : tr("No", "नहीं"),
+            ]);
+          rows = [...details, [], ...res];
+          report(details, [], [], res);
         }
-        check(v);
-        let a = v.map(Number);
-        for (let j of [
-          [0, 1],
-          [],
-          [0, 1, 2, 4],
-          [0, 1, 2, 5, 6],
-          [2, 3, 4],
-          [],
-          [0],
-          [3, 5, 7],
-        ][i])
-          if (a[j] < 0.0001) throw Error(fields[j] + " must be positive.");
-        for (let j of [[1], [], [], [], [], [], [1, 2, 3], [2, 4]][i])
-          if (!Number.isInteger(a[j]))
-            throw Error("Use whole numbers for " + fields[j] + ".");
-        let res = tools[i][5](a);
-        rows = [...fields.map((f, n) => [f, a[n]]), [], ...res];
-        $("#result").innerHTML =
-          "<small>" +
-          res[0][0] +
-          "</small><div class=big>" +
-          res[0][1] +
-          "</div>" +
-          res
-            .slice(1)
-            .map(([k, v]) => "<div class=line>" + k + "<b>" + v + "</b></div>")
-            .join("");
       } catch (e) {
         err = true;
-        $(i === 1 ? "#total" : "#result").textContent = e.message;
+        box.textContent = S.lang
+          ? {
+              "Openings exceed wall area.": "खाली क्षेत्र दीवार से अधिक है।",
+              "Openings exceed surface area.": "खाली क्षेत्र कुल क्षेत्र से अधिक है।",
+              "Check height and keep extra inches below 12.":
+                "ऊँचाई जाँचें और अतिरिक्त इंच 12 से कम रखें।",
+            }[e.message] || e.message
+          : e.message;
+        $("#report").textContent = box.textContent;
       }
     }
+    function report(details, cols, lines, summary) {
+      const pair = ([key, value]) =>
+        "<div class=line><span>" +
+        esc(key) +
+        "</span><b>" +
+        esc(value) +
+        "</b></div>";
+      $("#report").innerHTML =
+        "<div class=letter>◢ SPACEION DESIGN PRIVATE LIMITED</div><p>spaceiondesign.com &nbsp; / &nbsp; " +
+        today() +
+        "</p><h1>" +
+        esc(tool(i)[0]) +
+        "</h1><h2>" +
+        esc(S.name) +
+        "</h2>" +
+        details.map(pair).join("") +
+        (cols.length
+          ? "<table><thead><tr>" +
+            cols.map((c) => "<th>" + esc(c) + "</th>").join("") +
+            "</tr></thead><tbody>" +
+            lines
+              .map(
+                (r) =>
+                  "<tr>" +
+                  r
+                    .map(
+                      (x, n) =>
+                        "<td>" + esc(n === r.length - 1 ? rs(x) : x) + "</td>",
+                    )
+                    .join("") +
+                  "</tr>",
+              )
+              .join("") +
+            "</tbody></table>"
+          : "") +
+        "<div class=summary>" +
+        summary
+          .map(([k, x]) => pair([k, typeof x === "number" ? rs(x) : x]))
+          .join("") +
+        "</div><p>" +
+        esc(
+          sheet(i)
+            ? tr(
+                "Verify the measurements and rates before approval.",
+                "स्वीकृति से पहले माप और दरें जाँचें।",
+              )
+            : tr(tools[i][4], hi[i][3]),
+        ) +
+        "</p>";
+    }
+    $("#lang").onclick = () => {
+      S.lang = !S.lang;
+      render(i);
+    };
+    $("#project").oninput = () => {
+      S.name = $("#project").value;
+      calc();
+    };
     $("#reset").onclick = () => {
-      if (confirm("Replace current tool values with the example?")) {
-        S.data[i] = initial().data[i];
+      if (confirm(tr("Reset this worksheet?", "इस सूची को रीसेट करें?"))) {
+        S.data[i] = fresh(i);
+        S.details[i] = meta(i);
+        if (i === 8) S.incl = false;
         render(i);
       }
     };
+    $("#pdf").onclick = () => {
+      if (!err) window.print();
+    };
+
     $("#export").onclick = () => {
       if (err) {
-        $("#note").textContent =
-          "Correct highlighted input issues before exporting.";
+        $("#note").textContent = tr(
+          "Correct the inputs before exporting.",
+          "पहले आँकड़े सुधारें।",
+        );
         return;
       }
       let quote = (x) =>
@@ -710,8 +1343,8 @@
           .replaceAll('"', '""') +
         '"';
       let csv = [
-        ["Spaceion Design", tools[i][0]],
-        ["Project", S.name],
+        ["Spaceion Design", tool(i)[0]],
+        [tr("Project", "परियोजना"), S.name],
         [],
         ...rows,
       ]
@@ -721,7 +1354,7 @@
       a.href = URL.createObjectURL(
         new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }),
       );
-      a.download = "Spaceion_" + tools[i][0] + ".csv";
+      a.download = "Spaceion_" + tool(i)[0] + ".csv";
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     };

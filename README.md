@@ -1,6 +1,6 @@
-# Spaceion Construction Toolkit
+# Spaceion Construction Toolkit 2.0
 
-Eight offline worksheets for estimating residential construction and interior work in India. Developed by Spaceion Design Private Limited for civil engineers, architects, contractors and students.
+Sixteen offline worksheets for estimating residential construction and interior work in India. Developed by Spaceion Design Private Limited for civil engineers, architects, contractors and students.
 
 **[Download the toolkit](https://github.com/nileshkr014-droid/spaceion-construction-toolkit/archive/refs/heads/main.zip)** · [Calculation guide](CALCULATIONS.md) · [Report an issue](https://github.com/nileshkr014-droid/spaceion-construction-toolkit/issues/new)
 
@@ -25,6 +25,23 @@ The app uses plain HTML, CSS and JavaScript. It runs without a server, account o
 | Interior cost | Cabinetry, wardrobes, furniture and additional charges |
 | Labour attendance | Full, half and extended shifts, payments and outstanding balance |
 | Paint & putty | Finish quantities and paint packs after deducting openings |
+| GST calculator | Enter your own rate to add GST or extract it from an inclusive figure |
+| Steel weight | Nominal mass from diameter, bar length, count and waste |
+| Plaster | Mortar volume, cement bags and sand |
+| Flooring | Tiles, whole boxes and box cost |
+| Waterproofing | Consumption by coat, pack quantity and cost |
+| Contractor bill | Retention, deductions, payments and balance for one bill |
+| Client quotation | Copy BOQ items, apply a discount and GST, enter terms and print |
+| Project expenses | Dated costs by category, payments, dues and budget variance |
+
+## Prepare a quotation
+
+1. Select **BOQ builder**, remove the sample items and enter your own measurements and rates.
+2. Select **Client quotation → Copy BOQ**. This takes a snapshot. Later BOQ edits do not change a prepared quotation.
+3. Enter client, reference, date, discount, applicable tax percentage and terms. Review the amounts and use **Print / PDF** to save the branded A4 report. Turn off the browser's own headers and footers to avoid printing a local file path.
+4. Select **हिन्दी** or **English** to switch labels. User-entered descriptions stay as written.
+
+GST starts at zero. Confirm the correct rate independently. The quotation is a planning document, not a tax invoice. Clear or export the current bill before starting another one. Version 2 uses separate browser storage and does not automatically import version 1 entries.
 
 ## Try a sample estimate
 
@@ -46,8 +63,12 @@ python -m playwright install chromium
 python test.py
 ```
 
-The tests check all eight sample results and their CSV reports, BOQ row editing, invalid opening area, local persistence and mobile page width.
+The tests check all sixteen sample results and their CSV reports, BOQ row editing, invalid opening area, local persistence and mobile page width.
 
 ## Report a calculation problem
 
 Include the worksheet, input values with units, expected result, actual result and browser. Use fictional data and remove client information from screenshots.
+
+## Licence
+
+[MIT](LICENSE) · Spaceion Design Private Limited
